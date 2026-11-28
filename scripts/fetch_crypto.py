@@ -53,14 +53,15 @@ HIST = os.path.join(ROOT, "history.json")
 def hl(body):
     req = urllib.request.Request(HL_API, data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "User-Agent": "m5ia-crypto"})
-    for attempt in range(4):
+    # Hyperliquid occasionally returns 500s for a few seconds: back off 3, 6, 12, 24s.
+    for attempt in range(5):
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 return json.load(r)
         except Exception:
-            if attempt == 3:
+            if attempt == 4:
                 raise
-            time.sleep(2 * (attempt + 1))
+            time.sleep(3 * 2 ** attempt)
 
 
 def bv_day(symbol, d):
@@ -409,83 +410,90 @@ def main():
 
     coins = {}
     for coin in COINS:
-        c = by_name[coin]
-        mark = float(c["markPx"])
-        prev_day = float(c["prevDayPx"])
-        oi_coins = float(c["openInterest"])
-        funding = float(c["funding"])
-        change24h = (mark / prev_day - 1) * 100 if prev_day else None
-
-        h_candles = hl({"type": "candleSnapshot", "req": {"coin": coin, "interval": "1h",
-                        "startTime": now - (LIQ_LOOKBACK_DAYS + 1) * DAY, "endTime": now}})
-        h_candles = [[k["t"], float(k["o"]), float(k["h"]), float(k["l"]), float(k["c"]), float(k["v"])] for k in h_candles]
-        d_candles = hl({"type": "candleSnapshot", "req": {"coin": coin, "interval": "1d",
-                        "startTime": now - 1200 * DAY, "endTime": now}})
-        d_candles = [[k["t"], float(k["o"]), float(k["h"]), float(k["l"]), float(k["c"]), float(k["v"])] for k in d_candles]
-        fund_hist = hl({"type": "fundingHistory", "coin": coin, "startTime": now - PAGE_DAYS * DAY})
-        funding_series = [[f["time"], float(f["fundingRate"])] for f in fund_hist]
-
         try:
-            bn = update_binance(coin, hist["binance"])
-        except Exception as e:  # archive unreachable: keep going with what is cached
-            print(f"binance archive {coin}: {e}")
-            bn = hist["binance"].get(coin, {"daily": [], "hourly": []})
-        try:
-            hlf = update_hl_funding(coin, hist["hlFunding"])
-        except Exception as e:
-            print(f"hl funding history {coin}: {e}")
-            hlf = hist["hlFunding"].get(coin, [])
+            c = by_name[coin]
+            mark = float(c["markPx"])
+            prev_day = float(c["prevDayPx"])
+            oi_coins = float(c["openInterest"])
+            funding = float(c["funding"])
+            change24h = (mark / prev_day - 1) * 100 if prev_day else None
 
-        oi_hist = [p for p in prev.get(coin, {}).get("oiHistory", []) if p[0] >= now - OI_KEEP_DAYS * DAY]
-        if oi_hist and now - oi_hist[-1][0] < 20 * 60 * 1000:
-            oi_hist.pop()
-        oi_hist.append([now, round(oi_coins * mark), mark])
+            h_candles = hl({"type": "candleSnapshot", "req": {"coin": coin, "interval": "1h",
+                            "startTime": now - (LIQ_LOOKBACK_DAYS + 1) * DAY, "endTime": now}})
+            h_candles = [[k["t"], float(k["o"]), float(k["h"]), float(k["l"]), float(k["c"]), float(k["v"])] for k in h_candles]
+            d_candles = hl({"type": "candleSnapshot", "req": {"coin": coin, "interval": "1d",
+                            "startTime": now - 1200 * DAY, "endTime": now}})
+            d_candles = [[k["t"], float(k["o"]), float(k["h"]), float(k["l"]), float(k["c"]), float(k["v"])] for k in d_candles]
+            fund_hist = hl({"type": "fundingHistory", "coin": coin, "startTime": now - PAGE_DAYS * DAY})
+            funding_series = [[f["time"], float(f["fundingRate"])] for f in fund_hist]
 
-        last24 = [f[1] for f in funding_series if f[0] >= now - DAY]
-        last24_mean = sum(last24) / len(last24) if last24 else funding
-        # closed daily candles only (the last one is still forming)
-        closed = d_candles[:-1] if d_candles and d_candles[-1][0] + DAY > now else d_candles
-        closes = [k[4] for k in closed]
+            try:
+                bn = update_binance(coin, hist["binance"])
+            except Exception as e:  # archive unreachable: keep going with what is cached
+                print(f"binance archive {coin}: {e}")
+                bn = hist["binance"].get(coin, {"daily": [], "hourly": []})
+            try:
+                hlf = update_hl_funding(coin, hist["hlFunding"])
+            except Exception as e:
+                print(f"hl funding history {coin}: {e}")
+                hlf = hist["hlFunding"].get(coin, [])
 
-        def oi_change(hist_pts, hours):
-            target = now - hours * HOUR
-            older = [p for p in hist_pts if p[0] <= target + 15 * 60 * 1000]
-            return (hist_pts[-1][1] / older[-1][1] - 1) * 100 if older and older[-1][1] else None
+            oi_hist = [p for p in prev.get(coin, {}).get("oiHistory", []) if p[0] >= now - OI_KEEP_DAYS * DAY]
+            if oi_hist and now - oi_hist[-1][0] < 20 * 60 * 1000:
+                oi_hist.pop()
+            oi_hist.append([now, round(oi_coins * mark), mark])
 
-        bd = bn["daily"]
-        coins[coin] = {
-            "mark": mark,
-            "oracle": float(c["oraclePx"]),
-            "prevDay": prev_day,
-            "change24h": change24h,
-            "fundingHourly": funding,
-            "fundingAnnualPct": funding * 24 * 365 * 100,
-            "funding24hAnnualPct": last24_mean * 24 * 365 * 100,
-            "premium": float(c["premium"]) if c.get("premium") else None,
-            "oiCoins": oi_coins,
-            "oiUsd": oi_coins * mark,
-            "oiChange24h": oi_change(oi_hist, 24),
-            "volume24hUsd": float(c["dayNtlVlm"]),
-            "candles": [k for k in h_candles if k[0] >= now - PAGE_DAYS * DAY],
-            "funding": funding_series,
-            "oiHistory": oi_hist,
-            "trend": trend_scores(closes),
-            "trendHistory": trend_history(closed),
-            "gauges": gauges(bd, hlf, last24_mean, change24h, closes) if bd and hlf else None,
-            "flows": flows(bd),
-            "binance": {
-                "asOf": bd[-1]["d"] if bd else None,
-                "oi": bd[-1]["oi"] if bd else None,
-                "oiUsd": bd[-1]["oi"] * bd[-1]["px"] if bd else None,
-                "lsTop": bd[-1]["lsTop"] if bd else None,
-                "lsTopAcc": bd[-1]["lsTopAcc"] if bd else None,
-                "lsGlobal": bd[-1]["lsGlobal"] if bd else None,
-                "taker": bd[-1]["taker"] if bd else None,
-                "oiHourly": [[h[0], round(h[1] * h[2])] for h in bn["hourly"] if h[0] >= now - PAGE_DAYS * DAY],
-                "daily": [[d["d"], round(d["oi"]), r(d["lsTop"], 3), r(d["lsGlobal"], 3)] for d in bd[-90:]],
-            },
-            "liquidations": liquidation_map(bn["hourly"], h_candles, mark),
-        }
+            last24 = [f[1] for f in funding_series if f[0] >= now - DAY]
+            last24_mean = sum(last24) / len(last24) if last24 else funding
+            # closed daily candles only (the last one is still forming)
+            closed = d_candles[:-1] if d_candles and d_candles[-1][0] + DAY > now else d_candles
+            closes = [k[4] for k in closed]
+
+            def oi_change(hist_pts, hours):
+                target = now - hours * HOUR
+                older = [p for p in hist_pts if p[0] <= target + 15 * 60 * 1000]
+                return (hist_pts[-1][1] / older[-1][1] - 1) * 100 if older and older[-1][1] else None
+
+            bd = bn["daily"]
+            coins[coin] = {
+                "mark": mark,
+                "oracle": float(c["oraclePx"]),
+                "prevDay": prev_day,
+                "change24h": change24h,
+                "fundingHourly": funding,
+                "fundingAnnualPct": funding * 24 * 365 * 100,
+                "funding24hAnnualPct": last24_mean * 24 * 365 * 100,
+                "premium": float(c["premium"]) if c.get("premium") else None,
+                "oiCoins": oi_coins,
+                "oiUsd": oi_coins * mark,
+                "oiChange24h": oi_change(oi_hist, 24),
+                "volume24hUsd": float(c["dayNtlVlm"]),
+                "candles": [k for k in h_candles if k[0] >= now - PAGE_DAYS * DAY],
+                "funding": funding_series,
+                "oiHistory": oi_hist,
+                "trend": trend_scores(closes),
+                "trendHistory": trend_history(closed),
+                "gauges": gauges(bd, hlf, last24_mean, change24h, closes) if bd and hlf else None,
+                "flows": flows(bd),
+                "binance": {
+                    "asOf": bd[-1]["d"] if bd else None,
+                    "oi": bd[-1]["oi"] if bd else None,
+                    "oiUsd": bd[-1]["oi"] * bd[-1]["px"] if bd else None,
+                    "lsTop": bd[-1]["lsTop"] if bd else None,
+                    "lsTopAcc": bd[-1]["lsTopAcc"] if bd else None,
+                    "lsGlobal": bd[-1]["lsGlobal"] if bd else None,
+                    "taker": bd[-1]["taker"] if bd else None,
+                    "oiHourly": [[h[0], round(h[1] * h[2])] for h in bn["hourly"] if h[0] >= now - PAGE_DAYS * DAY],
+                    "daily": [[d["d"], round(d["oi"]), r(d["lsTop"], 3), r(d["lsGlobal"], 3)] for d in bd[-90:]],
+                },
+                "liquidations": liquidation_map(bn["hourly"], h_candles, mark),
+            }
+        except Exception as e:  # one coin failing should not sink the whole snapshot
+            print(f"{coin}: fetch failed ({e}); keeping previous snapshot")
+            if coin in prev:
+                coins[coin] = prev[coin]
+    if not coins:
+        raise SystemExit("all coins failed")
 
     out = {
         "updatedAt": datetime.fromtimestamp(now / 1000, timezone.utc).isoformat(timespec="seconds"),
