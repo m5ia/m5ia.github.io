@@ -3,7 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Max · M&amp;A from every side of the table</title>
+<title>m5ia - M&amp;A from every side of the table</title>
+<meta name="description" content="M&amp;A from every side of the table: advisor, investor, diligence lead and corporate acquirer. Investor-minded and AI-native, based in London.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="m5ia">
+<meta property="og:url" content="https://m5ia.com/">
+<meta property="og:title" content="m5ia - M&amp;A from every side of the table">
+<meta property="og:description" content="Advisor, investor, diligence lead and corporate acquirer. Investor-minded and AI-native, based in London.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="m5ia - M&amp;A from every side of the table">
+<meta name="twitter:description" content="Advisor, investor, diligence lead and corporate acquirer. Investor-minded and AI-native, based in London.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%277%27%20fill%3D%27%230a0c0c%27/%3E%3Ctext%20x%3D%2716%27%20y%3D%2723%27%20font-family%3D%27-apple-system%2Csystem-ui%2Csans-serif%27%20font-size%3D%2719%27%20font-weight%3D%27700%27%20fill%3D%27%2333bfa1%27%20text-anchor%3D%27middle%27%3E5%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +23,9 @@
     --line: rgba(255,255,255,0.08); --line-2: rgba(255,255,255,0.15);
     --fg: #f1f5f3; --dim: #c4cbc9; --faint: #869190;
     --accent: #33bfa1; --accent-2: #4fd0b4; --accent-deep: #1f9a80; --accent-soft: rgba(51,191,161,0.10);
-    --btn: #eaeeec;
+    --btn: #eaeeec; --btn-hover: #f6f8f7; --btn-ink: #0a0b0e;
+    --bar-bg: #0c0f0f; --sel: rgba(51,191,161,0.26); --sel-ink: #f6f8f7;
+    --scroll: #23262f;
     --sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
     --mono: "Geist Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
     --e: cubic-bezier(0.16, 1, 0.3, 1);
@@ -22,41 +33,40 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-  body { background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.6; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-  ::selection { background: rgba(51,191,161,0.26); color: #fff; }
+  html, body { overflow-x: clip; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.6; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--sel); color: var(--sel-ink); }
   a { color: inherit; text-decoration: none; }
   ::-webkit-scrollbar { width: 7px; } ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: #23262f; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 4px; }
 
   /* signature: precision dot-grid with a slow autonomous shimmer (mobile-friendly; static under reduced-motion) */
   #fx { position: fixed; inset: 0; z-index: 0; pointer-events: none; width: 100%; height: 100%;
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 54%, transparent 96%);
-    mask-image: linear-gradient(180deg, #000 0%, #000 54%, transparent 96%); }
+    -webkit-mask-image: linear-gradient(180deg, var(--bg) 0%, var(--bg) 54%, transparent 96%);
+    mask-image: linear-gradient(180deg, var(--bg) 0%, var(--bg) 54%, transparent 96%); }
   .grain { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.28; mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E"); }
 
   .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 32px; position: relative; z-index: 1; }
 
-  .prog { position: fixed; top: 0; left: 0; height: 1.5px; z-index: 60; width: 0; background: var(--accent-deep); }
-  header.bar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background .4s var(--e), border-color .4s, padding .4s var(--e); border-bottom: 1px solid transparent; }
-  header.bar.on { background: rgba(7,8,11,0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
-  .bar-in { max-width: var(--maxw); margin: 0 auto; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; transition: padding .4s var(--e); }
-  header.bar.on .bar-in { padding: 13px 32px; }
-  .brand { font-size: 18px; font-weight: 600; letter-spacing: -0.03em; display: inline-flex; align-items: center; gap: 10px; }
-  .brand .sq { width: 9px; height: 9px; border-radius: 2px; background: var(--accent); }
+  header.bar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background-color .4s var(--e), border-color .4s var(--e); border-bottom: 1px solid transparent; }
+  header.bar.on { background: var(--bar-bg); border-bottom: 1px solid var(--line); }
+  .bar-in { max-width: var(--maxw); margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { font-size: 23px; font-weight: 600; letter-spacing: -0.03em; display: inline-flex; align-items: center; gap: 10px; }
   .brand .five { color: var(--accent); }
-  .bar .mail { font-family: var(--mono); font-size: 12.5px; color: var(--dim); transition: color .2s; }
+  .bar-facts { display: flex; align-items: center; font-size: 13.5px; color: var(--faint); }
+  .bar-facts > * { padding: 0 18px; border-left: 1px solid var(--line-2); white-space: nowrap; }
+  .bar-facts > :first-child { border-left: 0; }
+  .bar-facts > :last-child { padding-right: 0; }
+  .bar .mail { color: var(--dim); transition: color .2s; }
   .bar .mail:hover { color: var(--fg); }
 
   section { position: relative; z-index: 1; }
   section[id], main[id] { scroll-margin-top: 84px; }
-  .lbl { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); display: inline-flex; align-items: center; gap: 12px; }
-  .lbl::before { content: ""; width: 24px; height: 1px; background: var(--accent); opacity: 0.7; }
+  .sec-title { font-size: 1.05rem; font-weight: 500; letter-spacing: -0.01em; color: var(--accent); margin-bottom: 26px; }
   .rule { height: 1px; background: var(--line); }
 
   .hero { padding: 156px 0 96px; }
-  .hero .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.03em; color: var(--dim); display: inline-flex; align-items: center; gap: 10px; margin-bottom: 34px; }
-  .hero .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: #5a9e83; }
   h1 { font-size: clamp(2.5rem, 8.6vw, 6.2rem); font-weight: 600; letter-spacing: -0.045em; line-height: 0.98; max-width: 15ch; margin-bottom: 30px; }
   h1 .ln { display: block; overflow: hidden; }
   h1 .ln > span { display: block; }
@@ -65,76 +75,62 @@
   .lead b { color: var(--fg); font-weight: 500; }
   .cta-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
   .btn { display: inline-flex; align-items: center; gap: 10px; font-family: var(--sans); font-size: 15px; font-weight: 500; padding: 14px 26px; border-radius: 11px; cursor: pointer; border: 1px solid transparent; transition: transform .3s var(--e), background .25s, box-shadow .3s; position: relative; overflow: hidden; }
-  .btn .m { font-family: var(--mono); font-size: 13px; }
-  .btn-primary { background: var(--btn); color: #0a0b0e; }
-  .btn-primary:hover { transform: translateY(-1px); background: #fff; }
+  .btn-primary { background: var(--btn); color: var(--btn-ink); }
+  .btn-primary:hover { transform: translateY(-1px); background: var(--btn-hover); }
+  .btn-primary:active { transform: translateY(0); }
   .ghost-link { font-size: 15px; color: var(--dim); display: inline-flex; align-items: center; gap: 8px; position: relative; transition: color .25s; }
-  .ghost-link::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 100%; height: 1px; background: var(--line-2); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--e); }
+  .ghost-link::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 100%; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--e); }
   .ghost-link:hover { color: var(--fg); } .ghost-link:hover::after { transform: scaleX(1); transform-origin: left; }
 
   .sec { padding: 84px 0; }
   .sec-head { margin-bottom: 60px; }
-  .sec-head .lbl { margin-bottom: 30px; }
   h2 { font-size: clamp(2rem, 4.3vw, 3.2rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.06; max-width: 20ch; text-wrap: balance; }
-  h2 .dim { color: var(--faint); }
-  .acc { color: var(--accent); }
+  #perspective h2 { max-width: 24ch; }
   .seats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
-  .seat { padding: 30px 24px 40px; border-right: 1px solid var(--line); position: relative; transition: background .35s var(--e); }
+  .seat { padding: 30px 24px 40px; border-right: 1px solid var(--line); position: relative; }
   .seat:first-child { padding-left: 0; } .seat:last-child { border-right: none; padding-right: 0; }
-  .seat::before { content: ""; position: absolute; top: -1px; left: 0; width: 100%; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--e); }
-  .seat:hover::before { transform: scaleX(1); }
-  .seat .n { font-family: var(--mono); font-size: 12px; color: var(--faint); margin-bottom: 22px; transition: color .35s; }
-  .seat:hover .n { color: var(--accent); }
   .seat .r { font-size: 1.16rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 12px; }
   .seat p { font-size: 0.9rem; color: var(--dim); line-height: 1.6; }
-  .kicker { margin-top: 44px; font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.42; max-width: 40ch; }
   .kicker .hl { color: var(--accent); }
+  .kicker { margin-top: 44px; font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.42; max-width: 40ch; }
   @media (max-width: 820px) { .seats { grid-template-columns: 1fr 1fr; } .seat { border-right: none; padding: 26px 0 30px; } .seat:nth-child(odd) { border-right: 1px solid var(--line); padding-right: 24px; } .seat:nth-child(even){ padding-left: 24px; } }
-  @media (max-width: 520px) { .seats { grid-template-columns: 1fr; } .seat, .seat:nth-child(odd) { border-right: none; padding: 24px 0 26px; } }
+  @media (max-width: 520px) { .seats { grid-template-columns: 1fr; } .seat, .seat:nth-child(odd), .seat:nth-child(even) { border-right: none; padding: 24px 0 26px; } }
 
   .offers { border-top: 1px solid var(--line); }
-  .offer { display: grid; grid-template-columns: 44px 1fr; gap: 28px; padding: 30px 12px; border-bottom: 1px solid var(--line); align-items: baseline; transition: padding .4s var(--e), background .35s; position: relative; }
-  .offer:hover { padding-left: 24px; padding-right: 24px; background: linear-gradient(90deg, var(--accent-soft), transparent 40%); }
-  .offer .oi { font-family: var(--mono); font-size: 12.5px; color: var(--faint); transition: color .35s; }
-  .offer:hover .oi { color: var(--accent); }
-  .offer .ob h3 { font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 600; letter-spacing: -0.025em; margin-bottom: 9px; display: flex; align-items: center; gap: 14px; }
-  .offer .ob h3 .arw { font-family: var(--mono); font-size: 0.7em; color: var(--faint); opacity: 0; transform: translateX(-6px); transition: all .35s var(--e); }
-  .offer:hover .ob h3 .arw { opacity: 1; transform: translateX(0); color: var(--accent); }
-  .offer .ob p { font-size: 0.98rem; color: var(--dim); line-height: 1.6; max-width: 62ch; }
+  .offer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; padding: 32px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .offer h3 { font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; }
+  .offer p { font-size: 0.98rem; color: var(--dim); line-height: 1.6; max-width: 62ch; }
 
-  .ai-wrap { max-width: 900px; }
-  .ai-statement { font-size: clamp(1.5rem, 3.4vw, 2.6rem); font-weight: 500; line-height: 1.32; letter-spacing: -0.028em; margin-top: 8px; text-wrap: balance; }
-  .ai-statement .q { color: var(--faint); }
-  .ai-statement .em { color: var(--fg); }
+  .ai-wrap h2 { max-width: 18ch; }
+  .ai-statement { font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.5; letter-spacing: -0.015em; margin-top: 26px; max-width: 46ch; }
+  .ai-statement { color: var(--dim); }
 
   .bg-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 60px; align-items: start; }
   .bg-copy { font-size: 1.16rem; color: var(--fg); line-height: 1.55; letter-spacing: -0.012em; margin-bottom: 26px; }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tags span { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.03em; color: var(--dim); border: 1px solid var(--line-2); border-radius: 100px; padding: 7px 14px; transition: color .25s, border-color .25s; }
-  .tags span:hover { color: var(--fg); border-color: var(--accent); }
+  .tags span { font-size: 13px; color: var(--dim); border: 1px solid var(--line-2); border-radius: 100px; padding: 6px 14px; }
   .stats { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--panel); }
   .st { padding: 26px 28px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
   .st:last-child { border-bottom: none; }
   .st .v { font-family: var(--mono); font-size: clamp(1.9rem, 3.6vw, 2.5rem); font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .st .v .u { color: var(--accent); font-size: 0.5em; }
-  .st .k { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--dim); text-align: right; line-height: 1.4; }
+  .st .k { font-size: 14px; color: var(--dim); text-align: right; line-height: 1.4; }
+  @media (max-width: 640px) { .offer { grid-template-columns: 1fr; gap: 8px; } }
   @media (max-width: 820px) { .bg-grid { grid-template-columns: 1fr; gap: 34px; } }
 
   .focus-line { font-size: clamp(1.2rem, 2.4vw, 1.7rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.4; max-width: 32ch; }
   .focus-line b { color: var(--fg); font-weight: 500; }
-  .focus-line .dim { color: var(--faint); }
+  .focus-line .dim { color: var(--dim); }
 
   .contact { padding: 130px 0; text-align: center; position: relative; }
-  .contact .lbl { justify-content: center; margin-bottom: 30px; }
   .contact h2 { max-width: none; margin: 0 auto 18px; font-size: clamp(2.4rem, 6vw, 4.2rem); }
   .contact p { color: var(--dim); max-width: 48ch; margin: 0 auto 40px; font-size: 1.06rem; line-height: 1.6; }
-  .mail-big { font-family: var(--mono); font-size: clamp(1.2rem, 3vw, 1.9rem); color: var(--fg); position: relative; display: inline-flex; align-items: center; gap: 12px; }
+  .mail-big { font-family: var(--sans); font-weight: 500; letter-spacing: -0.02em; font-size: clamp(1.3rem, 3vw, 2rem); color: var(--fg); position: relative; display: inline-flex; align-items: center; gap: 12px; }
   .mail-big::after { content: ""; position: absolute; left: 0; bottom: -6px; width: 100%; height: 1.5px; background: var(--accent); transform: scaleX(0.25); transform-origin: left; transition: transform .5s var(--e); }
   .mail-big:hover::after { transform: scaleX(1); }
-  .mail-big .m { color: var(--accent); }
 
   footer { border-top: 1px solid var(--line); padding: 30px 0; position: relative; z-index: 1; }
-  .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--faint); }
   .foot .l { display: flex; gap: 22px; }
   .foot a:hover { color: var(--dim); }
 
@@ -152,7 +148,10 @@
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
   @media (max-width: 640px) {
     .wrap { padding: 0 22px; }
-    .bar-in, header.bar.on .bar-in { padding: 16px 22px; }
+    .bar-in { padding: 14px 22px; }
+    .bar-facts .loc { display: none; }
+    .bar-facts > * { padding: 0 12px; }
+    .bar-facts { font-size: 12.5px; }
     .hero { padding: 110px 0 66px; }
     .sec { padding: 58px 0; }
     .sec-head { margin-bottom: 38px; }
@@ -162,18 +161,18 @@
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; scroll-behavior: auto !important; }
     .rv, html.js .rv, html.js h1 .ln > span, html.js .hero .rd { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .btn-primary:hover, .mail-big::after { transform: none; transition: none; }
   }
 </style>
 </head>
 <body>
-<div class="prog" id="prog"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="grain"></div>
 
 <header class="bar" id="bar">
   <div class="bar-in">
     <a class="brand" href="#top"><span class="wm">m<span class="five">5</span>ia</span></a>
-    <a class="mail" href="mailto:max@m5ia.com">max@m5ia.com</a>
+    <div class="bar-facts"><span class="loc">London, UK</span><span>Open to opportunities</span><a class="mail" href="mailto:max@m5ia.com">max@m5ia.com</a></div>
   </div>
 </header>
 
@@ -181,15 +180,14 @@
 
   <section class="hero" id="hero">
     <div class="wrap">
-      <div class="eyebrow rd"><span class="dot"></span>London, UK &nbsp;·&nbsp; Open to opportunities</div>
       <h1 id="h1">
         <span class="ln"><span>M&amp;A from every</span></span>
         <span class="ln"><span class="accent">side of the table.</span></span>
       </h1>
-      <p class="lead rd d1"><b>I've been the advisor, the investor, the diligence lead, and the corporate acquirer.</b> That perspective is how I find the deals worth doing, and how I make them pay off. Investor-minded and AI-native, across global, sponsor-backed, and mid-market businesses.</p>
+      <p class="lead rd d1"><b>I’ve been the advisor, the investor, the diligence lead, and the corporate acquirer.</b> That perspective is how I find the deals worth doing, and how I make them pay off. Investor-minded and AI-native, across global, sponsor-backed, and mid-market businesses.</p>
       <div class="cta-row rd d2">
-        <a class="btn btn-primary" href="mailto:max@m5ia.com">Get in touch <span class="m">→</span></a>
-        <a class="ghost-link" href="#perspective">See how <span class="m">↓</span></a>
+        <a class="btn btn-primary" href="mailto:max@m5ia.com">Get in touch</a>
+        <a class="ghost-link" href="#perspective">See how</a>
       </div>
     </div>
   </section>
@@ -197,16 +195,15 @@
   <section class="sec" id="perspective">
     <div class="wrap">
       <div class="sec-head">
-        <div class="lbl rv">Perspective</div>
-        <h2 class="rv">Most people in M&amp;A see one seat. <span class="dim">I've worked from four.</span></h2>
+        <h2 class="rv">Most people in M&amp;A see one seat.<br>I’ve worked from four.</h2>
       </div>
       <div class="seats">
-        <div class="seat rv"><div class="n">01</div><div class="r">Advisor</div><p>Ran sell-side and buy-side processes in technology investment banking, from origination through SPA to close.</p></div>
-        <div class="seat rv"><div class="n">02</div><div class="r">Investor</div><p>Backed growth-stage technology companies from a fund seat: sourcing, structuring, and representing the fund in the boardroom.</p></div>
-        <div class="seat rv"><div class="n">03</div><div class="r">Diligence</div><p>Delivered buy-side and sell-side financial due diligence for megafund and mid-market private equity, pricing risk on billions in enterprise value.</p></div>
-        <div class="seat rv"><div class="n">04</div><div class="r">Acquirer &amp; operator</div><p>Originated and closed acquisitions inside a megafund-backed buy-and-build and a listed strategic, then owned integration and commercial performance after close.</p></div>
+        <div class="seat rv"><div class="r">Advisor</div><p>Ran sell-side and buy-side processes in technology investment banking, from origination through SPA to close.</p></div>
+        <div class="seat rv"><div class="r">Investor</div><p>Backed growth-stage technology companies from a fund seat: sourcing, structuring, and representing the fund in the boardroom.</p></div>
+        <div class="seat rv"><div class="r">Diligence</div><p>Delivered buy-side and sell-side financial due diligence for megafund and mid-market private equity, pricing risk on billions in enterprise value.</p></div>
+        <div class="seat rv"><div class="r">Acquirer &amp; operator</div><p>Originated and closed acquisitions inside a megafund-backed buy-and-build and a listed strategic, then owned integration and commercial performance after close.</p></div>
       </div>
-      <p class="kicker rv">I've priced the risk, backed the thesis, and lived with the result. <span class="hl">That vantage point changes the advice.</span></p>
+      <p class="kicker rv">I’ve priced the risk, backed the thesis, and lived with the result. <span class="hl">That vantage point changes the advice.</span></p>
     </div>
   </section>
 
@@ -215,14 +212,13 @@
   <section class="sec" id="work">
     <div class="wrap">
       <div class="sec-head">
-        <div class="lbl rv">What I do</div>
         <h2 class="rv">How I put it to work.</h2>
       </div>
       <div class="offers">
-        <div class="offer rv"><div class="oi">01</div><div class="ob"><h3>Buy &amp; sell businesses <span class="arw">→</span></h3><p>Buy-side and sell-side M&amp;A, from sourcing and diligence through structuring, negotiation, and close.</p></div></div>
-        <div class="offer rv"><div class="oi">02</div><div class="ob"><h3>Raise capital <span class="arw">→</span></h3><p>Fundraising, investor relations, and capital structure for growth-stage companies, informed by years on the investor's side of the table.</p></div></div>
-        <div class="offer rv"><div class="oi">03</div><div class="ob"><h3>Make deals pay off <span class="arw">→</span></h3><p>Commercial strategy, integration, and post-close value creation, so the investment thesis actually lands in the P&amp;L.</p></div></div>
-        <div class="offer rv"><div class="oi">04</div><div class="ob"><h3>Implement AI <span class="arw">→</span></h3><p>AI adoption for deal teams and the businesses they own, from AI-assisted diligence and analysis to operating models designed around it.</p></div></div>
+        <div class="offer rv"><h3>Buy &amp; sell businesses</h3><p>Buy-side and sell-side M&amp;A, from sourcing and diligence through structuring, negotiation, and close.</p></div>
+        <div class="offer rv"><h3>Raise capital</h3><p>Fundraising, investor relations, and capital structure for growth-stage companies, informed by years on the investor’s side of the table.</p></div>
+        <div class="offer rv"><h3>Make deals pay off</h3><p>Commercial strategy, integration, and post-close value creation, so the investment thesis actually lands in the P&amp;L.</p></div>
+        <div class="offer rv"><h3>Implement AI</h3><p>AI adoption for deal teams and the businesses they own, from AI-assisted diligence and analysis to operating models designed around it.</p></div>
       </div>
     </div>
   </section>
@@ -231,8 +227,8 @@
 
   <section class="sec" id="ai">
     <div class="wrap ai-wrap">
-      <div class="lbl rv" style="margin-bottom:30px;">AI-native</div>
-      <p class="ai-statement rv"><span class="em">AI is part of how I work, not a line on a slide.</span> <span class="q">I use it to map markets and surface off-market targets, to accelerate diligence and analysis, and to design AI-enabled operating models in the businesses I help build. Today I lead AI adoption across a multi-business platform: finding the use cases, testing the tools, and driving them into the workflow.</span></p>
+      <h2 class="rv">AI is part of how I work, not a line on a slide.</h2>
+      <p class="ai-statement rv">I use it to map markets and surface off-market targets, to accelerate diligence and analysis, and to design AI-enabled operating models in the businesses I help build. Today I lead AI adoption across a multi-business platform: finding the use cases, testing the tools, and driving them into the workflow.</p>
     </div>
   </section>
 
@@ -240,7 +236,7 @@
 
   <section class="sec" id="background">
     <div class="wrap">
-      <div class="lbl rv" style="margin-bottom:30px;">Background</div>
+      <h2 class="sec-title rv">Background</h2>
       <div class="bg-grid">
         <div>
           <p class="bg-copy rv">Experience spanning Big Four transaction services, technology investment banking, growth-equity investing, and megafund-backed corporate development. Partnered with MBB on strategic build-outs and worked directly with megafund private equity deal teams.</p>
@@ -249,9 +245,9 @@
           </div>
         </div>
         <div class="stats rv">
-          <div class="st"><div class="v"><span data-to="10">10</span><span class="u">+</span></div><div class="k">Years in<br>market</div></div>
-          <div class="st"><div class="v"><span data-to="25">25</span><span class="u">+</span></div><div class="k">Deals closed<br>&amp; advised</div></div>
-          <div class="st"><div class="v"><span class="u">£</span><span data-to="10">10</span><span class="u">bn+</span></div><div class="k">Transaction<br>value</div></div>
+          <div class="st"><div class="v">10<span class="u">+</span></div><div class="k">Years in market</div></div>
+          <div class="st"><div class="v">25<span class="u">+</span></div><div class="k">Deals closed &amp; advised</div></div>
+          <div class="st"><div class="v"><span class="u">£</span>10<span class="u">bn+</span></div><div class="k">Transaction value</div></div>
         </div>
       </div>
     </div>
@@ -261,17 +257,16 @@
 
   <section class="sec" id="focus">
     <div class="wrap">
-      <div class="lbl rv" style="margin-bottom:30px;">Focus</div>
-      <p class="focus-line rv">Deepest in <b>consumer and food &amp; beverage</b>, <b>technology and tech-enabled businesses</b>, <b>life sciences</b>, and <b>industrials</b>. <span class="dim">Comfortable across global, sponsor-backed, and mid-market situations.</span></p>
+      <h2 class="sec-title rv">Focus</h2>
+      <p class="focus-line rv">Deepest in <b>consumer and food &amp; beverage</b>, <b>technology and tech-enabled businesses</b>, <b>life sciences</b>, and <b>industrials</b>. <span class="dim">Comfortable across global, sponsor-backed, and mid-market situations. Bilingual in English and Polish, for cross-border work across Europe.</span></p>
     </div>
   </section>
 
   <section class="contact" id="contact">
     <div class="wrap">
-      <div class="lbl rv">Contact</div>
-      <h2 class="rv">Let's talk.</h2>
-      <p class="rv">If you're weighing a deal, a raise, or a build, that's worth a conversation. Specifics on request.</p>
-      <div class="rv"><a class="mail-big" href="mailto:max@m5ia.com">max@m5ia.com <span class="m">→</span></a></div>
+      <h2 class="rv">Let’s talk.</h2>
+      <p class="rv">If you’re weighing a deal, a raise, or a build, that’s worth a conversation. Specifics on request.</p>
+      <div class="rv"><a class="mail-big" href="mailto:max@m5ia.com">max@m5ia.com</a></div>
     </div>
   </section>
 
@@ -290,12 +285,8 @@
   var root = document.documentElement;
   if (!reduce) root.classList.add('js');
 
-  var bar = document.getElementById('bar'), prog = document.getElementById('prog');
-  function onScroll() {
-    bar.classList.toggle('on', window.scrollY > 24);
-    var h = document.documentElement.scrollHeight - window.innerHeight;
-    prog.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
-  }
+  var bar = document.getElementById('bar');
+  function onScroll() { bar.classList.toggle('on', window.scrollY > 24); }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   requestAnimationFrame(function () {
@@ -319,25 +310,6 @@
       });
     }, { threshold: 0.12 });
     rvs.forEach(function (e) { io.observe(e); });
-  }
-
-  var cs = [].slice.call(document.querySelectorAll('[data-to]'));
-  if (!reduce) {
-    cs.forEach(function (e) { e.textContent = '0'; });
-    var seen = false, bgs = document.getElementById('background');
-    var cio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting && !seen) {
-          seen = true;
-          cs.forEach(function (el) {
-            var to = +el.getAttribute('data-to'), t0 = performance.now(), d = 1400;
-            (function step(n) { var p = Math.min((n - t0) / d, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); })(t0);
-          });
-          cio.disconnect();
-        }
-      });
-    }, { threshold: 0.5 });
-    if (bgs) cio.observe(bgs);
   }
 
   // signature: precision dot-grid with a slow autonomous shimmer
