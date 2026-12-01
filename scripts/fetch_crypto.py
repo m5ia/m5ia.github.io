@@ -32,7 +32,8 @@ BV = "https://data.binance.vision/data/futures/um/daily/metrics/{s}/{s}-metrics-
 COINS = ["BTC", "ETH", "SOL"]
 HOUR = 3600 * 1000
 DAY = 24 * HOUR
-HIST_DAYS = 365           # Binance daily + HL funding history kept
+HIST_DAYS = 365           # 1Y window for percentile gauges
+CACHE_DAYS = 400          # Binance daily + HL funding kept (a bit over 1Y so past days keep a full window)
 HOURLY_KEEP_DAYS = 45     # Binance hourly OI kept (liquidation model input)
 PAGE_DAYS = 14            # hourly candles / funding sent to the page
 LIQ_LOOKBACK_DAYS = 30    # positions opened in this window feed the liq map
@@ -136,67 +137,79 @@ def r(x, nd=2):
 
 
 # ---------------------------------------------------------------- Binance archive cache
+def parse_bv_rows(d, rows):
+    """One day of 5-minute archive rows -> (daily row, hourly rows), or None if empty.
+
+    daily:  {d, oi, px, lsTop, lsTopAcc, lsGlobal, taker}  (last snapshot of the day, taker = day mean)
+    hourly: [hour_ms, oi, px, taker]                     (last snapshot in each hour, taker = hour mean)
+    """
+    parsed = []
+    for row in rows:
+        try:
+            t = int(datetime.strptime(row["create_time"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp() * 1000)
+            oi = float(row["sum_open_interest"])
+            oiv = float(row["sum_open_interest_value"])
+            if oi <= 0 or oiv <= 0:
+                continue  # occasional empty rows in the archive
+            parsed.append({
+                "t": t, "oi": oi, "px": oiv / oi,
+                "taker": float(row["sum_taker_long_short_vol_ratio"] or 0) or None,
+                "lsTop": float(row["sum_toptrader_long_short_ratio"] or 0) or None,
+                "lsTopAcc": float(row["count_toptrader_long_short_ratio"] or 0) or None,
+                "lsGlobal": float(row["count_long_short_ratio"] or 0) or None,
+            })
+        except (ValueError, KeyError, ZeroDivisionError):
+            continue
+    if not parsed:
+        return None
+    parsed.sort(key=lambda x: x["t"])
+    lastrow = parsed[-1]
+    takers = [p["taker"] for p in parsed if p["taker"]]
+    daily = {
+        "d": d.isoformat(), "oi": lastrow["oi"], "px": lastrow["px"],
+        "lsTop": lastrow["lsTop"], "lsTopAcc": lastrow["lsTopAcc"], "lsGlobal": lastrow["lsGlobal"],
+        "taker": sum(takers) / len(takers) if takers else None,
+    }
+    by_hour = {}
+    for p in parsed:
+        by_hour.setdefault(p["t"] // HOUR, []).append(p)
+    hourly = []
+    for h in sorted(by_hour):
+        ps = by_hour[h]
+        tk = [p["taker"] for p in ps if p["taker"]]
+        hourly.append([h * HOUR, ps[-1]["oi"], round(ps[-1]["px"], 6), round(sum(tk) / len(tk), 4) if tk else None])
+    return daily, hourly
+
+
 def update_binance(coin, cache):
     """Append any newly published days for coin. Returns the coin's cache entry."""
     symbol = coin + "USDT"
     entry = cache.setdefault(coin, {"daily": [], "hourly": []})
     today = datetime.now(timezone.utc).date()
-    last = date.fromisoformat(entry["daily"][-1]["d"]) if entry["daily"] else today - timedelta(days=HIST_DAYS + 1)
+    last = date.fromisoformat(entry["daily"][-1]["d"]) if entry["daily"] else today - timedelta(days=CACHE_DAYS + 1)
     days = [last + timedelta(days=i) for i in range(1, (today - last).days)]  # up to yesterday
     if not days:
         return entry
     with ThreadPoolExecutor(max_workers=12) as ex:
         results = list(ex.map(lambda d: (d, bv_day(symbol, d)), days))
     for d, rows in results:
-        if not rows:
-            break  # not published yet (or unreachable); keep the series contiguous
-        parsed = []
-        for row in rows:
-            try:
-                t = int(datetime.strptime(row["create_time"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp() * 1000)
-                oi = float(row["sum_open_interest"])
-                oiv = float(row["sum_open_interest_value"])
-                if oi <= 0 or oiv <= 0:
-                    continue  # occasional empty rows in the archive
-                parsed.append({
-                    "t": t, "oi": oi, "px": oiv / oi,
-                    "taker": float(row["sum_taker_long_short_vol_ratio"] or 0) or None,
-                    "lsTop": float(row["sum_toptrader_long_short_ratio"] or 0) or None,
-                    "lsTopAcc": float(row["count_toptrader_long_short_ratio"] or 0) or None,
-                    "lsGlobal": float(row["count_long_short_ratio"] or 0) or None,
-                })
-            except (ValueError, KeyError, ZeroDivisionError):
-                continue
+        parsed = parse_bv_rows(d, rows) if rows else None
         if not parsed:
-            break
-        parsed.sort(key=lambda x: x["t"])
-        lastrow = parsed[-1]
-        takers = [p["taker"] for p in parsed if p["taker"]]
-        entry["daily"].append({
-            "d": d.isoformat(), "oi": lastrow["oi"], "px": lastrow["px"],
-            "lsTop": lastrow["lsTop"], "lsTopAcc": lastrow["lsTopAcc"], "lsGlobal": lastrow["lsGlobal"],
-            "taker": sum(takers) / len(takers) if takers else None,
-        })
-        # hourly: value at each hour mark, taker averaged over the hour
-        by_hour = {}
-        for p in parsed:
-            by_hour.setdefault(p["t"] // HOUR, []).append(p)
-        for h in sorted(by_hour):
-            ps = by_hour[h]
-            tk = [p["taker"] for p in ps if p["taker"]]
-            entry["hourly"].append([h * HOUR, ps[-1]["oi"], round(ps[-1]["px"], 6), round(sum(tk) / len(tk), 4) if tk else None])
-    entry["daily"] = entry["daily"][-HIST_DAYS:]
+            break  # not published yet (or unreachable); keep the series contiguous
+        entry["daily"].append(parsed[0])
+        entry["hourly"] += parsed[1]
+    entry["daily"] = entry["daily"][-CACHE_DAYS:]
     cutoff = int(time.time() * 1000) - HOURLY_KEEP_DAYS * DAY
     entry["hourly"] = [h for h in entry["hourly"] if h[0] >= cutoff]
     return entry
 
 
 def update_hl_funding(coin, cache):
-    """Daily mean of Hyperliquid hourly funding, last HIST_DAYS days (incremental)."""
+    """Daily mean of Hyperliquid hourly funding, last CACHE_DAYS days (incremental)."""
     entry = cache.setdefault(coin, [])  # [[YYYY-MM-DD, mean, n]]
     now = int(time.time() * 1000)
     start = (int(datetime.fromisoformat(entry[-1][0]).replace(tzinfo=timezone.utc).timestamp() * 1000) if entry
-             else now - HIST_DAYS * DAY)
+             else now - CACHE_DAYS * DAY)
     rows = []
     cursor = start
     for _ in range(40):
@@ -222,7 +235,7 @@ def update_hl_funding(coin, cache):
     # completed UTC days only, so the cache file changes once a day, not every hour
     today = datetime.now(timezone.utc).date().isoformat()
     out = [[d, v[0] / v[1], v[1]] for d, v in sorted(days.items()) if v[1] and d < today]
-    cache[coin] = out[-HIST_DAYS:]
+    cache[coin] = out[-CACHE_DAYS:]
     return cache[coin]
 
 
@@ -321,15 +334,17 @@ def flows(bn_daily):
     return out
 
 
-def liquidation_map(bn_hourly, hl_candles, mark):
+def liquidation_map(bn_hourly, hl_candles, mark, now=None):
     """Estimate where leveraged positions opened in the lookback window would be liquidated.
 
     Each hourly OI increase is split long/short by taker buy/sell volume, spread across
     leverage tiers and placed at its liquidation price. OI decreases shrink every open
     level proportionally. A level is removed once price trades through it.
+    `now` lets the daily history compute the map as of a past moment; pass only
+    data up to that moment.
     """
-    now = int(time.time() * 1000)
-    hrs = [h for h in bn_hourly if h[0] >= now - LIQ_LOOKBACK_DAYS * DAY and h[2]]
+    now = now or int(time.time() * 1000)
+    hrs = [h for h in bn_hourly if now - LIQ_LOOKBACK_DAYS * DAY <= h[0] < now and h[2]]
     if len(hrs) < 48:
         return None
     candle_by_hour = {k[0] // HOUR: k for k in hl_candles}
@@ -409,6 +424,7 @@ def main():
     by_name = {a["name"]: ctxs[i] for i, a in enumerate(meta["universe"])}
 
     coins = {}
+    daily_inputs = {}  # for the gauge history CSV
     for coin in COINS:
         try:
             c = by_name[coin]
@@ -455,6 +471,7 @@ def main():
                 return (hist_pts[-1][1] / older[-1][1] - 1) * 100 if older and older[-1][1] else None
 
             bd = bn["daily"]
+            daily_inputs[coin] = (bd, bn["hourly"], hlf, closed)
             coins[coin] = {
                 "mark": mark,
                 "oracle": float(c["oraclePx"]),
@@ -473,7 +490,7 @@ def main():
                 "oiHistory": oi_hist,
                 "trend": trend_scores(closes),
                 "trendHistory": trend_history(closed),
-                "gauges": gauges(bd, hlf, last24_mean, change24h, closes) if bd and hlf else None,
+                "gauges": gauges(bd[-HIST_DAYS:], hlf[-HIST_DAYS:], last24_mean, change24h, closes) if bd and hlf else None,
                 "flows": flows(bd),
                 "binance": {
                     "asOf": bd[-1]["d"] if bd else None,
@@ -494,6 +511,14 @@ def main():
                 coins[coin] = prev[coin]
     if not coins:
         raise SystemExit("all coins failed")
+
+    try:  # daily gauge history: adds a row per coin once a new day's archive files are out
+        import gauge_history
+        n = gauge_history.append_new_days(daily_inputs)
+        if n:
+            print(f"gauge history: +{n} rows")
+    except Exception as e:
+        print(f"gauge history: {e}")
 
     out = {
         "updatedAt": datetime.fromtimestamp(now / 1000, timezone.utc).isoformat(timespec="seconds"),
