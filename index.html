@@ -16,7 +16,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%277%27%20fill%3D%27%230a0c0c%27/%3E%3Ctext%20x%3D%2716%27%20y%3D%2723%27%20font-family%3D%27-apple-system%2Csystem-ui%2Csans-serif%27%20font-size%3D%2719%27%20font-weight%3D%27700%27%20fill%3D%27%2333bfa1%27%20text-anchor%3D%27middle%27%3E5%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0a0c0c; --bg-soft: #0f1313; --panel: #101615;
@@ -27,7 +27,6 @@
     --bar-bg: #0c0f0f; --sel: rgba(51,191,161,0.26); --sel-ink: #f6f8f7;
     --scroll: #23262f;
     --sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
-    --mono: "Geist Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
     --e: cubic-bezier(0.16, 1, 0.3, 1);
     --maxw: 1180px;
   }
@@ -63,7 +62,6 @@
 
   section { position: relative; z-index: 1; }
   section[id], main[id] { scroll-margin-top: 84px; }
-  .sec-title { font-size: 1.05rem; font-weight: 500; letter-spacing: -0.01em; color: var(--accent); margin-bottom: 26px; }
   .rule { height: 1px; background: var(--line); }
 
   .hero { padding: 156px 0 96px; }
@@ -78,9 +76,6 @@
   .btn-primary { background: var(--btn); color: var(--btn-ink); }
   .btn-primary:hover { transform: translateY(-1px); background: var(--btn-hover); }
   .btn-primary:active { transform: translateY(0); }
-  .ghost-link { font-size: 15px; color: var(--dim); display: inline-flex; align-items: center; gap: 8px; position: relative; transition: color .25s; }
-  .ghost-link::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 100%; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--e); }
-  .ghost-link:hover { color: var(--fg); } .ghost-link:hover::after { transform: scaleX(1); transform-origin: left; }
 
   .sec { padding: 84px 0; }
   .sec-head { margin-bottom: 60px; }
@@ -112,7 +107,7 @@
   .stats { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--panel); }
   .st { padding: 26px 28px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
   .st:last-child { border-bottom: none; }
-  .st .v { font-family: var(--mono); font-size: clamp(1.9rem, 3.6vw, 2.5rem); font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .st .v { font-family: var(--sans); font-size: clamp(1.9rem, 3.6vw, 2.5rem); font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .st .v .u { color: var(--accent); font-size: 0.5em; }
   .st .k { font-size: 14px; color: var(--dim); text-align: right; line-height: 1.4; }
   @media (max-width: 640px) { .offer { grid-template-columns: 1fr; gap: 8px; } }
@@ -184,10 +179,9 @@
         <span class="ln"><span>M&amp;A from every</span></span>
         <span class="ln"><span class="accent">side of the table.</span></span>
       </h1>
-      <p class="lead rd d1"><b>I’ve been the advisor, the investor, the diligence lead, and the corporate acquirer.</b> That perspective is how I find the deals worth doing, and how I make them pay off. Investor-minded and AI-native, across global, sponsor-backed, and mid-market businesses.</p>
+      <p class="lead rd d1"><b>I’ve been the advisor, the investor, the diligence lead and the corporate acquirer.</b> That perspective is how I find the deals worth doing, and how I make them pay off.</p>
       <div class="cta-row rd d2">
         <a class="btn btn-primary" href="mailto:max@m5ia.com">Get in touch</a>
-        <a class="ghost-link" href="#perspective">See how</a>
       </div>
     </div>
   </section>
@@ -199,11 +193,11 @@
       </div>
       <div class="seats">
         <div class="seat rv"><div class="r">Advisor</div><p>Ran sell-side and buy-side processes in technology investment banking, from origination through SPA to close.</p></div>
-        <div class="seat rv"><div class="r">Investor</div><p>Backed growth-stage technology companies from a fund seat: sourcing, structuring, and representing the fund in the boardroom.</p></div>
+        <div class="seat rv"><div class="r">Investor</div><p>Backed growth-stage technology companies from a fund seat: from sourcing and structuring through to representing the fund in the boardroom.</p></div>
         <div class="seat rv"><div class="r">Diligence</div><p>Delivered buy-side and sell-side financial due diligence for megafund and mid-market private equity, pricing risk on billions in enterprise value.</p></div>
         <div class="seat rv"><div class="r">Acquirer &amp; operator</div><p>Originated and closed acquisitions inside a megafund-backed buy-and-build and a listed strategic, then owned integration and commercial performance after close.</p></div>
       </div>
-      <p class="kicker rv">I’ve priced the risk, backed the thesis, and lived with the result. <span class="hl">That vantage point changes the advice.</span></p>
+      <p class="kicker rv">I’ve priced the risk and lived with the result. <span class="hl">That vantage point changes the advice.</span></p>
     </div>
   </section>
 
@@ -215,9 +209,9 @@
         <h2 class="rv">How I put it to work.</h2>
       </div>
       <div class="offers">
-        <div class="offer rv"><h3>Buy &amp; sell businesses</h3><p>Buy-side and sell-side M&amp;A, from sourcing and diligence through structuring, negotiation, and close.</p></div>
-        <div class="offer rv"><h3>Raise capital</h3><p>Fundraising, investor relations, and capital structure for growth-stage companies, informed by years on the investor’s side of the table.</p></div>
-        <div class="offer rv"><h3>Make deals pay off</h3><p>Commercial strategy, integration, and post-close value creation, so the investment thesis actually lands in the P&amp;L.</p></div>
+        <div class="offer rv"><h3>Buy &amp; sell businesses</h3><p>Buy-side and sell-side M&amp;A, from sourcing and diligence through structuring and negotiation to close.</p></div>
+        <div class="offer rv"><h3>Raise capital</h3><p>Fundraising and capital structure for growth-stage companies, informed by years on the investor’s side of the table.</p></div>
+        <div class="offer rv"><h3>Make deals pay off</h3><p>Integration, commercial strategy and value creation after close, measured against the plan the deal was priced on.</p></div>
         <div class="offer rv"><h3>Implement AI</h3><p>AI adoption for deal teams and the businesses they own, from AI-assisted diligence and analysis to operating models designed around it.</p></div>
       </div>
     </div>
@@ -227,19 +221,18 @@
 
   <section class="sec" id="ai">
     <div class="wrap ai-wrap">
-      <h2 class="rv">AI is part of how I work, not a line on a slide.</h2>
-      <p class="ai-statement rv">I use it to map markets and surface off-market targets, to accelerate diligence and analysis, and to design AI-enabled operating models in the businesses I help build. Today I lead AI adoption across a multi-business platform: finding the use cases, testing the tools, and driving them into the workflow.</p>
+      <h2 class="rv">AI is built into how I work.</h2>
+      <p class="ai-statement rv">I use it to find off-market targets and speed up diligence. Today I lead AI adoption across a multi-business platform, taking tools from trial into the daily workflow.</p>
     </div>
   </section>
 
   <div class="wrap"><div class="rule"></div></div>
 
-  <section class="sec" id="background">
+  <section class="sec" id="background" aria-label="Background">
     <div class="wrap">
-      <h2 class="sec-title rv">Background</h2>
       <div class="bg-grid">
         <div>
-          <p class="bg-copy rv">Experience spanning Big Four transaction services, technology investment banking, growth-equity investing, and megafund-backed corporate development. Partnered with MBB on strategic build-outs and worked directly with megafund private equity deal teams.</p>
+          <p class="bg-copy rv">Experience spanning Big Four transaction services, technology investment banking, growth-equity investing and megafund-backed corporate development. Partnered with MBB on strategic build-outs and worked directly with megafund private equity deal teams.</p>
           <div class="tags rv">
             <span>Big 4</span><span>Investment Banking</span><span>Growth Equity</span><span>Corporate Development</span><span>ACA</span>
           </div>
@@ -255,17 +248,16 @@
 
   <div class="wrap"><div class="rule"></div></div>
 
-  <section class="sec" id="focus">
+  <section class="sec" id="focus" aria-label="Focus">
     <div class="wrap">
-      <h2 class="sec-title rv">Focus</h2>
-      <p class="focus-line rv">Deepest in <b>consumer and food &amp; beverage</b>, <b>technology and tech-enabled businesses</b>, <b>life sciences</b>, and <b>industrials</b>. <span class="dim">Comfortable across global, sponsor-backed, and mid-market situations. Bilingual in English and Polish, for cross-border work across Europe.</span></p>
+      <p class="focus-line rv">Deepest in <b>consumer and food &amp; beverage</b>, <b>technology and tech-enabled businesses</b>, <b>life sciences</b> and <b>industrials</b>. <span class="dim">Comfortable across global, sponsor-backed and mid-market situations. Bilingual in English and Polish, for cross-border work across Europe.</span></p>
     </div>
   </section>
 
   <section class="contact" id="contact">
     <div class="wrap">
       <h2 class="rv">Let’s talk.</h2>
-      <p class="rv">If you’re weighing a deal, a raise, or a build, that’s worth a conversation. Specifics on request.</p>
+      <p class="rv">If you’re weighing a deal or a raise, that’s worth a conversation. Specifics on request.</p>
       <div class="rv"><a class="mail-big" href="mailto:max@m5ia.com">max@m5ia.com</a></div>
     </div>
   </section>
